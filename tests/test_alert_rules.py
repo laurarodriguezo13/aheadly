@@ -30,7 +30,7 @@ def test_no_shortfall_when_balance_stays_above_line():
 def test_severity_bands():
     assert alert_rules.severity_for(1, 500) == "high"
     assert alert_rules.severity_for(4, 500) == "medium"
-    assert alert_rules.severity_for(7, 500) == "low"
+    assert alert_rules.severity_for(7, 500) == "medium"  # never low: the base case is below the line
 
 
 def test_idle_cash_when_worst_case_exceeds_three_months_of_outflows():

@@ -101,12 +101,12 @@ def answer_from_tool(tool: str, data: dict) -> str:
         pay = data.get("owner_pay")
         if pay and pay["safe_per_payment"] <= 0:
             text += (
-                f" For your own pay ({pay['payment']}, {pay['how_often']}), even pausing it wouldn't keep a bad "
+                f" For your own pay ({pay['how_often']}), even pausing it wouldn't keep a bad "
                 f"month above the line (now {money(pay['now_per_payment'])} per payment)."
             )
         elif pay:
             text += (
-                f" For your own pay ({pay['payment']}, {pay['how_often']}), up to "
+                f" For your own pay ({pay['how_often']}), up to "
                 f"{money(pay['safe_per_payment'])} per payment keeps a bad month above the line for the next "
                 f"8 weeks (now {money(pay['now_per_payment'])})."
             )
@@ -870,12 +870,19 @@ def _spending_summary(f: dict) -> str:
 
 
 def _cushion_summary(f: dict) -> str:
-    low, high = f["lowest"], f["highest"]
-    text = (
-        f"Today your cash covers about {f['weeks_now']:g} weeks of what normally goes out. Over this time it "
-        f"was lowest at the end of {low['month']} ({low['weeks']:g} weeks) and highest at the end of "
-        f"{high['month']} ({high['weeks']:g} weeks)."
-    )
+    low, high, now = f["lowest"], f["highest"], f["weeks_now"]
+    text = f"Today your cash covers about {now:g} weeks of what normally goes out."
+    # today against the months' ends: "lowest at the end of Oct (2.1 weeks)" read wrong when today
+    # was 1.5 (the café; second comprehensive check)
+    if now < low["weeks"]:
+        text += f" That's less than at the end of any month here (the lowest was {low['weeks']:g} weeks, {low['month']})."
+    elif now > high["weeks"]:
+        text += f" That's more than at the end of any month here (the highest was {high['weeks']:g} weeks, {high['month']})."
+    else:
+        text += (
+            f" Over this time it was lowest at the end of {low['month']} ({low['weeks']:g} weeks) and highest "
+            f"at the end of {high['month']} ({high['weeks']:g} weeks)."
+        )
     if f["weeks_now"] < f["target_weeks"]:
         text += " Two weeks or more gives you room when a payment comes in late."
     return text
@@ -893,7 +900,7 @@ def _income_summary(f: dict) -> str:
     )
     if top["many_customers"]:
         return text + " Money from many customers spreads the risk."
-    if top["share_pct"] >= 25:
+    if top["share_pct"] >= 25 and top["source"] not in _GROUPS:  # a group of payers isn't one customer
         return text + " Leaning on one customer this much means a late payment from them would hurt."
     return text
 

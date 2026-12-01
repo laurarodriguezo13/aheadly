@@ -71,6 +71,8 @@ class UnderstandingMixin:
         # the demo data (and an owner who typed their payroll) already has items for these kinds
         covered = {i.kind for i in existing if not _from_statement(i) and i.recurrence} & SCHEDULED_CATEGORIES
         edited = self.repo.edited_items_by_key(business_id)
+        end = self.statement_end() or self.today
+        flows = self.repo.flow_totals(business_id, end - timedelta(days=90))
         items, keep_links = [], {}
         for found_item in found:
             if _kind(found_item.category, found_item.amount) in covered:
@@ -78,7 +80,7 @@ class UnderstandingMixin:
             if found_item.match_key in edited:  # also a weekly payee the owner planned on its own (#64)
                 keep_links[edited[found_item.match_key]] = found_item.transaction_ids
                 continue
-            if not found_item.scheduled:
+            if not found_item.scheduled or _chance_pair(found_item, flows):
                 continue
             for i, (rule, nominal) in enumerate(zip(found_item.rules, found_item.next_dates)):
                 item = ScheduledItem(
@@ -113,7 +115,8 @@ class UnderstandingMixin:
             if found.category in ("taxes", "bank_fees"):
                 continue
             per_week = self._per_week(found, end)
-            if abs(per_week) < 1:
+            # small ones aren't worth planning on their own (the hardware store's $58 of fuel a week)
+            if abs(per_week) < max(100.0, 0.02 * business.low_cash_line):
                 continue
             out.append(
                 {
@@ -227,3 +230,13 @@ class UnderstandingMixin:
             [i for p in pairs for i in (p.out_id, p.in_id)],
             [i for p in pairs if p.card_payment for i in (p.out_id, p.in_id)],
         )
+
+
+def _chance_pair(found: recurring.Recurring, flows: dict) -> bool:
+    """Seen only twice, about six or twelve months apart, and small (under 1% of a month's money in
+    or out): more likely chance than a rule (ClimaSam's ten customers who each paid by Yappy twice
+    filled Behind the forecast; second comprehensive check). Left in the normal week instead."""
+    if found.occurrences > 2 or found.cadence not in ("twice a year", "yearly"):
+        return False
+    monthly = (flows["money_in"] if found.amount > 0 else flows["money_out"]) / 3
+    return abs(found.amount) < 0.01 * monthly
