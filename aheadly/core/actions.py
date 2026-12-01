@@ -33,6 +33,7 @@ from itertools import combinations
 from typing import Callable
 
 from aheadly.ai import templates
+from aheadly.ai.categorizer import by_keywords
 from aheadly.ai.forecast_engine import expand_scheduled_items
 from aheadly.domain import ForecastResult, ScenarioResult, ScheduledItem, chance_pct
 
@@ -49,6 +50,15 @@ MESSAGE_KINDS = ("move_payment", "split_payment", "collect_early")
 # payments that aren't the owner's to move: wages, taxes, loan instalments and utility bills (late
 # fees, legal dates, cut-offs). The owner's own pay has its own suggestion.
 NEVER_MOVE = frozenset({"payroll", "taxes", "loan", "utilities", "bank_fees", "owner_pay"})
+
+
+def _kind_of(item: ScheduledItem) -> str | None:
+    """A payment's category, or one read from its name when it has none (a payment the owner typed
+    or an example's known payment: "VAT (IVA, bimonthly)" is a tax, never moved or split; second
+    comprehensive check)."""
+    return item.category or by_keywords(item.label, item.amount)
+
+
 MIN_CHANCE_DROP = 5  # points
 MIN_LIFT_SHARE = 0.10  # of the low cash line
 
@@ -156,7 +166,7 @@ def _families(baseline, line, items, today, end, weekly_sales, exclude=frozenset
     families = []
 
     for item, when in once:
-        if item.amount < 0 and today <= when <= low_date and item.category not in NEVER_MOVE:
+        if item.amount < 0 and today <= when <= low_date and _kind_of(item) not in NEVER_MOVE:
             dates = {when + timedelta(days=7 * w) for w in MOVE_WEEKS} | {low_date + timedelta(days=1)}
             dates = {_weekday(d) for d in dates | {d + timedelta(days=1) for d in later_in[:3]}}
             options = [

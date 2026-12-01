@@ -36,11 +36,12 @@ class AlertFacts:
 
 
 def severity_for(weeks_ahead: int, lowest_balance: float) -> str:
+    """A shortfall: the most likely case goes below the line, so never "low" (the café's, 8 weeks out,
+    said LOW next to the dashboard's "act now"; second comprehensive check). Low is for a watch alert
+    and the charges to check."""
     if weeks_ahead <= 2 or lowest_balance < 0:
         return "high"
-    if weeks_ahead <= 5:
-        return "medium"
-    return "low"
+    return "medium"
 
 
 def weeks_until(today: date, target: date) -> int:

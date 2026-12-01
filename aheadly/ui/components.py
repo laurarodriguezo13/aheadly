@@ -298,7 +298,8 @@ def owner_file_card(core, entry: dict, key: str) -> str | None:
                 st.caption(copy.OWNER_FILE_PAID_OFF.format(n=read.details["paid_off"]))
         use_col, skip_col = st.columns([1, 4])
         if use_col.button(copy.OWNER_FILE_USE, key=f"{key}-use", type="primary", disabled=bool(read.problem)):
-            added = core.use_owner_file(read)
+            with st.spinner(copy.CHECKING_MONEY):  # the forecast reruns: up to a minute with Prophet
+                added = core.use_owner_file(read)
             st.session_state.setdefault("owner_file_notes", []).append(
                 copy.OWNER_FILE_USED.format(name=read.name, n=added)
                 if read.items
