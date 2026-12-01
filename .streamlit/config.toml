@@ -1,4 +1,4 @@
-# Aheadly brand theme (from aheadly-build-kit/brand/tokens.css), expressed with Streamlit's own theme options
+# Aheadly brand theme (purple #7B4DFF on navy #13134A, Inter), expressed with Streamlit's own theme options
 # so that fonts, radii and colours apply to every widget without CSS hacks.
 [theme]
 base = "light"
