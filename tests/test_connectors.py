@@ -1,24 +1,7 @@
 import pytest
 
-from aheadly.data.connectors.base import ConnectorNotConfigured
 from aheadly.data.connectors.csv_connector import CsvConnector
 from tests.conftest import TODAY
-from aheadly.data.connectors.plaid_connector import PlaidConnector, plaid_to_transaction
-
-
-def test_plaid_sign_convention_is_flipped():
-    outflow = plaid_to_transaction(
-        {"date": "2026-11-01", "amount": 25.5, "name": "Flour", "transaction_id": "a"}
-    )
-    inflow = plaid_to_transaction(
-        {"date": "2026-11-01", "amount": -100, "name": "Sale", "transaction_id": "b"}
-    )
-    assert outflow.amount == -25.5 and inflow.amount == 100
-
-
-def test_plaid_without_keys_reports_not_configured():
-    with pytest.raises(ConnectorNotConfigured):
-        PlaidConnector(client_id="", secret="").sync()
 
 
 def test_csv_connector_validates_columns_and_parses_rows():

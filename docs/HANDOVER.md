@@ -44,10 +44,12 @@ In the order it would be done (details in `docs/ROADMAP.md`, issues 40–49 and 
 2. **6.2 Suggestions proposed by the AI** (Should, medium), with issue 42 (a note about a weekly supplier pointing to *Plan it on its own*).
 3. **Holidays by country** (issue 40): Prophet uses Colombia's for every business. Fine for the six examples (all Colombian); needed for a business from elsewhere.
 4. **5.5 leftovers:** the manual test checklist (issue 15), new screenshots and diagrams (issues 24, 36), version 1.0.0 and a release tag for the final submission (issue 47).
-5. **Team decisions:** whether `aheadly-build-kit/` (34 MB of course material) stays (issue 16), the repository's About box (issue 25), three unused images in `assets/` (issue 36).
+5. **Team decisions:** done 2026-12-01 (Laura): the build kit is out of the repository (issue 16), the unused images are gone (issue 36); the About box and the PR #3 title are done (issue 25).
 6. Nice to have and long term: sections 5 and 6 of the roadmap.
 
 ## Adding a login (so owners can come back)
+
+> Evaluated on 2026-12-01 by Laura: `docs/PERSISTENCE_EVALUATION.md` (DECISIONS #70). Short version: do the "smallest change" below with Supabase Storage after the course, not the hosted database, and only with the AI key on a paid tier.
 
 Today each visit starts empty and keeps nothing (`PER_VISITOR_DATA`, DECISIONS #17); *Download my data* / *Load my data* (5.1) is how an owner comes back. A login needs two things, and the second is the bigger one:
 

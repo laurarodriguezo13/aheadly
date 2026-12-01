@@ -132,7 +132,7 @@ Risks: scope (about 20 working days of Must items for one builder; the cut order
 
 | | |
 |---|---|
-| ![First visit: empty app](screenshots/8_first_visit.png) | ![Upload card with Maria's files](screenshots/1_accounts_onboarding.png) |
-| ![After upload: what we're counting on](screenshots/2_accounts_connected.png) | ![Dashboard](screenshots/3_dashboard.png) |
-| ![Alert with actions](screenshots/4_alerts.png) | ![Ask Aheadly: move the oven payment](screenshots/5_ask_whatif.png) |
-| ![What-if form](screenshots/6_whatif_form.png) | ![Settings and Start over](screenshots/7_settings.png) |
+| ![First visit: empty app](screenshots/ms2/8_first_visit.png) | ![Upload card with Maria's files](screenshots/ms2/1_accounts_onboarding.png) |
+| ![After upload: what we're counting on](screenshots/ms2/2_accounts_connected.png) | ![Dashboard](screenshots/ms2/3_dashboard.png) |
+| ![Alert with actions](screenshots/ms2/4_alerts.png) | ![Ask Aheadly: move the oven payment](screenshots/ms2/5_ask_whatif.png) |
+| ![What-if form](screenshots/ms2/6_whatif_form.png) | ![Settings and Start over](screenshots/ms2/7_settings.png) |

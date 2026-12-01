@@ -1,6 +1,6 @@
 """Connector interface (interface "Sync Transactions").
 
-Every data source (demo, CSV, Plaid, QuickBooks) returns the same SyncPayload,
+Every data source (bank statements, the owner's own files, the examples) returns the same SyncPayload,
 so App Core never needs to know where the numbers came from.
 """
 
