@@ -44,7 +44,7 @@ Reply with JSON only: {"body": str}. The app writes the headline and works out t
 Rules: body at most 60 words; mention the cause (which payments, which week);
 plain warm words, no jargon; write money as $4,000 and below zero as -$748; dates as "Dec 15";
 use only numbers that appear in the facts. For idle_cash alerts never suggest specific investment products.
-type shortfall: when lowest_balance is below zero, add that payments due that week could bounce or put the owner into overdraft.
+type shortfall: when lowest_balance is below zero, add that payments due that week could bounce or put the owner into overdraft. When lowest_balance is zero or above, never mention bouncing or overdraft. first_below_line_date is the day it first goes below the line; lowest_date is its lowest day.
 type watch: the most likely case stays above the line; say a bad month could take the balance to lowest_worst_case (calm, not alarming).
 late_customer (when present): a customer who pays later than they used to; their payment now comes after the tight days (at_new_pace), not before (at_old_pace): say so in one sentence.
 type duplicate_charge or unusual_charge: name the payee, the amount and the date, and say why it's worth checking today."""

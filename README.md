@@ -6,6 +6,8 @@ Aheadly is an AI financial co-pilot for owners of small, local businesses. It ch
 
 Built for **AI-Driven App Development** (Babson, Prof. Matthew Macarty) by Laura Rodriguez, Fernando Siman, Mauricio Hasbun and Miguel Royo. Python 3.11 + Streamlit, SQLite, Prophet, Gemini or Claude.
 
+Taking the app over? Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).
+
 ## Run it in 5 steps (no keys needed)
 
 ```bash
@@ -22,7 +24,7 @@ Optional, a real language model: set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY=.
 Other commands:
 
 ```bash
-uv run pytest -q                      # all offline, about five minutes; ends with the test-business scorecard
+uv run pytest -q                      # all offline, 5 to 15 minutes depending on the computer; ends with the test-business scorecard
 uv run black .                        # formatting
 uv run python -m aheadly.jobs.daily_run   # the daily check from the command line (cron-able)
 uv run python -m scripts.eval_live      # the chat test set on the connected model (uses quota; see tests/eval_questions.json)

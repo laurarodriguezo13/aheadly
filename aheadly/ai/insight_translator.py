@@ -37,6 +37,7 @@ logger = logging.getLogger(__name__)
 # "$-748" → "-$748" in alert text written by the model
 _MINUS_AFTER_DOLLAR = re.compile(r"\$-(\d)")
 _BARE_THOUSANDS = re.compile(r"(?<=\$)(\d{4,})(?![\d,])")
+_OVERDRAFT_WORDS = re.compile(r"\b(bounce|bouncing|overdraft|overdrawn)\b", re.IGNORECASE)
 
 
 def tidy_money(text: str) -> str:
@@ -94,6 +95,9 @@ class InsightTranslator:
             body = tidy_money(parsed["body"])
             if not check_numbers(f"{templates.alert_title(facts)} {body}", [facts]).passed:
                 raise ValueError("alert used a number that is not in the facts")
+            if _OVERDRAFT_WORDS.search(body) and not facts.get("lowest_balance", 0) < 0:
+                # the café's said "could bounce" with $365 left (live check, 2026-12-01)
+                raise ValueError("alert speaks of bouncing or overdraft but the balance stays above zero")
             return body
         except (LLMError, ValueError, KeyError, json.JSONDecodeError) as exc:
             logger.warning("write_alert fell back to template: %s", exc)
