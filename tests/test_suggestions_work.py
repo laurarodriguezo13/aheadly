@@ -28,7 +28,23 @@ def test_every_suggestion_is_listed_once_with_where_it_comes_from(bakery):
     first = found[0]
     assert first["source"] == "Warning: your cash could run out"
     assert first["action"]["label"].startswith("Move New oven")
-    assert any(s["context"] for s in found)  # the bad surprises' fixes keep their surprise
+    # issue 37: the same change is never listed twice, whatever it was tested against
+    changes = [suggestion_id(s["action"]["adjustments"]) for s in found]
+    assert len(set(changes)) == len(changes)
+    assert all(s["action"]["label"] != first["action"]["label"] for s in found[1:])
+
+
+def test_a_bad_surprise_fix_is_listed_once_with_its_surprise(bakery):
+    """A fix only a bad surprise needs keeps that surprise as its context; one the alert already
+    offers is not repeated under every surprise (the bakery used to show "Move New oven" five times)."""
+    found = bakery.all_suggestions()
+    surprise_fixes = [s for s in found if s["context"]]
+    alert_changes = {suggestion_id(s["action"]["adjustments"]) for s in found if not s["context"]}
+    assert all(suggestion_id(s["action"]["adjustments"]) not in alert_changes for s in surprise_fixes)
+    ovens = [s for s in found if s["action"]["label"].startswith("Move New oven")]
+    # the alert's move (Dec 16) once; a surprise may need its own date (Dec 17 if sales drop), never a repeat
+    assert ovens[0]["context"] == [] and len(ovens) <= 2
+    assert len({s["action"]["label"] for s in ovens}) == len(ovens)
 
 
 def test_the_owner_can_change_a_suggestion_and_test_it_again(bakery):

@@ -164,15 +164,18 @@ class SuggestionsMixin:
     def all_suggestions(self) -> list[dict]:
         """Every tested suggestion the app has right now, once each, with where it comes from:
         the alerts, the things we noticed and the bad surprises (tested with the surprise in place,
-        `context`)."""
-        found, seen = [], set()
+        `context`). The same change is listed once (issue 37): a fix the alert already offers is not
+        repeated under each bad surprise, and a fix two surprises share keeps the first surprise."""
+        found, seen, changes = [], set(), set()
 
         def add(action: dict, source: str, context: list[dict] | None = None) -> None:
             if not action.get("adjustments"):
                 return
+            change = alert_actions.suggestion_id(action["adjustments"])
             sid = alert_actions.suggestion_id((context or []) + action["adjustments"])
-            if sid not in seen:
+            if sid not in seen and change not in changes:
                 seen.add(sid)
+                changes.add(change)
                 found.append({"id": sid, "action": action, "source": source, "context": context or []})
 
         for alert in self.get_alerts():
