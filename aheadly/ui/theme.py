@@ -52,6 +52,11 @@ h2, h3 {{ letter-spacing: -0.02em; }}
 .stButton > button[kind="secondary"] {{ border: 1px solid var(--line); color: var(--navy); font-weight: 500;
   background: #fff; }}
 .stButton > button[kind="secondary"]:hover {{ border-color: var(--purple); color: var(--purple); background: var(--lav); }}
+/* a button that can't be pressed yet looks it (roadmap issue 45: the gradient kept it looking active) */
+.stButton > button:disabled, [data-testid="stFormSubmitButton"] button:disabled,
+[data-testid="stBaseButton-primaryFormSubmit"]:disabled {{
+  background: #ECEAF2 !important; color: #9A97AB !important; box-shadow: none !important;
+  border: 1px solid #E2DFEA !important; cursor: not-allowed; }}
 
 /* chat */
 [data-testid="stChatMessage"] {{ border-radius: var(--radius-card); padding: 1rem 1.2rem; }}

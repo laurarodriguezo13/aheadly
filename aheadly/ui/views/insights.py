@@ -30,7 +30,8 @@ for i, card in enumerate(cards):
                     st.rerun()
 
 section_title(copy.INSIGHT_CHARTS_TITLE)
-charts = core.insight_charts()
+with st.spinner(copy.CHECKING_MONEY):  # its four summaries take a few seconds with Gemini (issue 48)
+    charts = core.insight_charts()
 if not charts:
     st.info(copy.INSIGHTS_TOO_SHORT)
 else:

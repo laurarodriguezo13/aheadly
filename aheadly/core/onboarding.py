@@ -134,7 +134,11 @@ def build(
         )
     shown = {q.payee for q in questions}
     mysteries = [p for p in payees if p["description"] not in shown]
-    for p in mysteries[:MAX_MYSTERIES]:
+    # answered payees leave the list and the next one moved up, so the count went up after an
+    # answer (10 → 14 in practice run 2, issue 43): the ones already answered use up places
+    still_listed = {f"mystery:{plain(p['description'])}" for p in mysteries}
+    answered = {q for q in profile.get("onboarding_done", []) if q.startswith("mystery:")} - still_listed
+    for p in mysteries[: max(0, MAX_MYSTERIES - len(answered))]:
         key = plain(p["description"])
         category, reason = suggestions.get(p["description"], (None, ""))
         if category and not fits_direction(category, p["total"]):
