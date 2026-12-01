@@ -6,11 +6,16 @@ Aheadly is an AI financial co-pilot for owners of small, local businesses. It ch
 
 Built for **AI-Driven App Development** (Babson, Prof. Matthew Macarty) by Laura Rodriguez, Fernando Siman, Mauricio Hasbun and Miguel Royo. Python 3.11 + Streamlit, SQLite, Prophet, Gemini or Claude.
 
-Taking the app over? Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).
+**Who pays.** The owner, as a monthly subscription: Core at $39 a month for the forecast, alerts, tested fixes and what-ifs (the app as built), Lite at $19 and Pro at $79 around it, plus bank and POS partner channels. The price comes from 72 customer interviews across Latin America (median willingness to pay about $41; $100 was tested and rejected) and a competitive analysis where no alternative scores above 3 of 5 on forecasting or advice. Details in [`docs/BUSINESS_MODEL.md`](docs/BUSINESS_MODEL.md).
+
+**Live site:** https://aheadly.streamlit.app (deployed from `main` by Streamlit Community Cloud; every visitor starts with an empty app, so pick an example business or upload your own statements).
+
+Taking the app over? Start with [`docs/HANDOVER.md`](docs/HANDOVER.md). The final-project write-up is [`docs/MILESTONE3_FINAL.md`](docs/MILESTONE3_FINAL.md); the business model is [`docs/BUSINESS_MODEL.md`](docs/BUSINESS_MODEL.md).
 
 ## Run it in 5 steps (no keys needed)
 
 ```bash
+git clone https://github.com/laurarodriguezo13/aheadly.git
 cd aheadly
 uv sync                      # or: python3.11 -m venv .venv && pip install -r requirements.txt
 cp .env.example .env         # defaults: LLM_PROVIDER=stub (offline, no keys)
@@ -24,7 +29,7 @@ Optional, a real language model: set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY=.
 Other commands:
 
 ```bash
-uv run pytest -q                      # all offline, 5 to 15 minutes depending on the computer; ends with the test-business scorecard
+uv run pytest -q                      # 718 tests, all offline (695 pass, 23 expected failures that are to-do lists), 2 to 15 minutes; ends with the test-business scorecard
 uv run black .                        # formatting
 uv run python -m aheadly.jobs.daily_run   # the daily check from the command line (cron-able)
 uv run python -m scripts.eval_live      # the chat test set on the connected model (uses quota; see tests/eval_questions.json)
@@ -43,21 +48,32 @@ With the example bakery (Panadería La Esquina, statement up to Nov 10, 2026; th
 
 To show the app on a business that isn't a bakery, pick another example on Connect accounts (the café's problem is structural, the hardware store depends on one late-paying customer).
 
-## Architecture (matches the Milestone 1 component diagram)
+## Architecture (as built; diagrams in `docs/`)
 
 ```
-Streamlit UI (app.py, aheadly/ui/views, aheadly/ui)   Application layer
-   │  Get Insights
-App Core (aheadly/core/app_core.py + areas/)   orchestrates: sync → forecast → alert rules → alerts
-   │  Run Forecast                 │  Explain Results
-Forecast Engine (aheadly/ai)      Insight Translator (aheadly/ai)     AI layer
-   │  Read/Write Data               │  Generate Text
-Data Repository (aheadly/data)    LLM API (Gemini / Claude / stub)   Data + external
-   │  Sync Transactions
-Connectors (demo, CSV, Plaid*, QuickBooks*)                           * scaffolds, next milestone
+Streamlit UI (app.py, aheadly/ui): 4 sidebar groups, 14 pages           Application layer
+   │  everything it shows comes from App Core
+App Core (aheadly/core/app_core.py + areas/, one mixin per area)
+   + rules: alert_rules, pattern_rules, actions, safe, stress, financing, onboarding, transfers…
+   │  Run Forecast                        │  Explain Results
+Forecast Engine (aheadly/ai)             Insight Translator (aheadly/ai)          AI layer
+  Prophet, 500 paths; naive fallback       11 tools, guardrail, templates (stub)
+   │  Read / Write                          │  words only, numbers checked
+Repository (aheadly/data, the only SQL)  LLM API (Gemini via OpenAI-compatible     Data + external
+  SQLite in memory, one per visitor          endpoint; Claude optional; stub offline)
+   │
+File connectors (bank statements, the owner's own files) · examples/ · .aheadly download/load file
 ```
 
-Rules we keep: the UI only calls `AppCore`; only the Insight Translator talks to the LLM; only connectors talk to banks; only the Repository talks SQL.
+Rules we keep: the UI only calls `AppCore`; only the Insight Translator talks to the LLM; only the Repository talks SQL; code works out every number and the AI only writes words.
+
+**What changed since the Milestone 1 diagrams** (`docs/component_diagram.svg`, `use_case_diagram.svg`, `activity_diagram.svg`, all redrawn 2026-12-01; the data flow is in `docs/data_flow_diagram.svg`):
+
+* Bank feeds (Plaid, QuickBooks) are gone. Owners upload statements and their own files (DECISIONS #17); the scaffolds were removed in #69.
+* The database is in memory, one per visitor, and nothing is kept after the visit; *Download / Load my data* is the way back (DECISIONS #17, #53).
+* App Core grew from "alert logic" into the daily check plus rules for tested fixes, safe to spend, stress tests, financing and insights, and was split into `areas/` mixins (DECISIONS #66).
+* The Insight Translator went from six tools to eleven, with a number guardrail and templates that answer when no AI is connected.
+* The UI went from six pages to four sidebar groups with fourteen pages (R.2, DECISIONS #48).
 
 | Folder | What lives there |
 |---|---|
@@ -66,10 +82,10 @@ Rules we keep: the UI only calls `AppCore`; only the Insight Translator talks to
 | `aheadly/ui/` | brand CSS on top of `.streamlit/config.toml`, all copy strings, cards, charts (weekly lows), cached bootstrap |
 | `aheadly/core/` | `AppCore` (`app_core.py`: shared state, the daily check, the dashboard, the chat, what-ifs; `areas/`: the rest by area, one mixin each: files, understanding the statement, questions, Behind the forecast, things we noticed, suggestions, what the chat's tools read), and the rules it uses: `alert_rules`, `pattern_rules` (things we noticed), `insight_charts`, `actions` (tested fixes), `safe` (safe to spend / pay), `stress` (bad surprises), `financing`, `onboarding` (questions), `transfers`, `examples`, `session` |
 | `aheadly/ai/` | `ForecastEngine` + models, `scenarios`, `categorizer`, `recurring`, `seasons`, `confidence`, `plan_text`, `owner_notes`, `InsightTranslator`, `llm_client`, `tools`, `guardrails`, `prompts`, `templates` |
-| `aheadly/data/` | `schema.sql` + numbered migrations, `Repository`, `seed_demo`, `connectors/` (bank statements, the owner's own files) |
+| `aheadly/data/` | `schema.sql` + the numbered `MIGRATIONS` list in `repository.py` (the database upgrades itself), `Repository` (the only SQL), `seed_demo`, `connectors/` (bank statements, the owner's own files) |
 | `aheadly/jobs/` | `daily_run` (cron-able) |
 | `tests/` | pytest: unit tests per component, the demo script as a functional test, and `test_businesses.py`, which runs the six test businesses in `tests/businesses/` against their answer keys |
-| `docs/` | `ROADMAP.md` (the plan to the final version, kept current), UML diagrams, `data_flow_diagram` (where the owner's data goes), milestone check-in |
+| `docs/` | `HANDOVER.md`, `ROADMAP.md` (the plan to the final version, kept current), `MILESTONE3_FINAL.md` (progress, limitations, next steps), `BUSINESS_MODEL.md`, `PERSISTENCE_EVALUATION.md` (login and Supabase, evaluated), `MANUAL_TEST_CHECKLIST.md`, the UML diagrams (redrawn as built), `data_flow_diagram` (where the owner's data goes), `storyboard/` (the Milestone 1 frames), `screenshots/`, the Milestone 2 check-in |
 
 ## How the AI works
 
