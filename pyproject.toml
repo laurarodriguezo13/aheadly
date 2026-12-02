@@ -1,6 +1,6 @@
 [project]
 name = "aheadly"
-version = "0.2.0"
+version = "1.0.0"
 description = "Aheadly: an AI financial co-pilot for small business owners (AI-Driven App Development, Babson)"
 requires-python = ">=3.11,<3.12"
 dependencies = [
