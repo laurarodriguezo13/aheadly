@@ -111,7 +111,7 @@
 44. Tables show the bank's wording ("Transf recibida cafe molienda azul") → 6.1.
 45. ~~Disabled buttons look almost like enabled ones~~ fixed 2026-12-01 (grey, no gradient). Was: disabled buttons look almost like enabled ones (pale purple) → **small, before 5.5** (CSS).
 46. ~~CI checks black and the tests, not ruff~~ done 2026-12-01. Was: CI checks black and the tests, not ruff → **small, any time**: `uv add --dev ruff` on Miguel's machine (it changes `uv.lock`) and `uv run ruff check --select F .` in `.github/workflows/ci.yml`.
-47. The version is still 0.2.0 → at 5.5: 1.0.0 in `pyproject.toml` and a release tag on `main` for the final submission.
+47. ~~The version is still 0.2.0~~ done 2026-12-02: 1.0.0 in `pyproject.toml` and the release tag `v1.0.0` on `main` for the final submission.
 48. ~~Insights' charts with no loading sign~~ fixed 2026-12-01 (a spinner). Was: on the live site the month-by-month charts appear about 10 s after the page, with nothing saying they're coming → **small, before 5.5**: a spinner.
 49. ~~The café's alert, written by Gemini on the live site (Dec 1), said payments "could bounce or put you into overdraft" while its lowest balance stayed at $365~~ fixed 2026-12-01 (DECISIONS #68): the app's own wording is used instead, and the prompt says so.
 Decided 2026-12-01: the build kit is out of the repository (issue 16) and the unused images are gone (issue 36); the About box and the PR #3 title are done (issue 25).
